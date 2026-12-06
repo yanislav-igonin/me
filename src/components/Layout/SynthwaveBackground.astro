@@ -25,5 +25,12 @@ import { initRenderer } from "../../scripts/synthwave";
 	import { initRenderer } from "../../scripts/synthwave";
 
 	const canvas = document.querySelector<HTMLCanvasElement>("canvas.canvas");
-	if (canvas) initRenderer(canvas);
+	// compile the shader after load, when idle: keeps it off first paint (CSS gradient shows meanwhile)
+	const init = () => canvas && initRenderer(canvas);
+	const idle = () =>
+		"requestIdleCallback" in window
+			? requestIdleCallback(init, { timeout: 2000 })
+			: setTimeout(init, 200);
+	if (document.readyState === "complete") idle();
+	else addEventListener("load", idle, { once: true });
 </script>
