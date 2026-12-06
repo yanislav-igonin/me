@@ -6,7 +6,7 @@ import Paragraph from "./Paragraph.astro";
 type Props = {
 	title: string;
 	text: string;
-	github: string;
+	github?: string;
 	live: string;
 };
 
@@ -22,10 +22,14 @@ const { title, text, github, live } = Astro.props;
 			<Paragraph text={text} />
 		</div>
 		<div class="flex flex-row items-center justify-evenly w-full mt-6">
-			<a href={github} target="_blank" rel="noopener noreferrer">
-				<GithubIcon />
-			</a>
-			<a href={live} target="_blank" rel="noopener noreferrer">
+			{
+				github && (
+					<a href={github} target="_blank" rel="noopener noreferrer" aria-label={`${title} on GitHub`}>
+						<GithubIcon />
+					</a>
+				)
+			}
+			<a href={live} target="_blank" rel="noopener noreferrer" aria-label={`Open ${title}`}>
 				<ExternalLink />
 			</a>
 		</div>
