@@ -1,33 +1,176 @@
 ---
-import Heading from "../components/Heading.astro";
+import DarkModeButton from "../components/DarkModeButton.astro";
 import Layout from "../layouts/Layout.astro";
+import "../styles/arcade.css";
 ---
 
-<Layout title="Yanislav Igonin">
-	<div class="flex flex-1 flex-col justify-center items-center">
-		<div class="mb-4 text-center">
-			<Heading text="What's up guys?" />
+<Layout title="Yanislav Igonin — h0b0 Dev Station">
+	<section class="view arc" lang="en" tabindex="-1" aria-label="h0b0 arcade">
+		<div class="scenery" aria-hidden="true">
+			<canvas width="800" height="450" data-arcade></canvas>
+			<img fetchpriority="high" src="/skyline.png" width="800" height="450" alt="" />
 		</div>
-
-		<div id="eblo" class="w-60 h-60 md:w-72 md:h-72 relative cursor-pointer select-none">
-			<img
-				src="/eblo.webp"
-				alt="site owner's face"
-				width="512"
-				height="512"
-				loading="eager"
-				class="absolute inset-0 h-full w-full"
-			/>
+		<div class="hud">
+			<div class="lives" role="img" aria-label="3 lives">
+				<b>1UP</b>
+				<i class="heart"></i>
+				<i class="heart"></i>
+				<i class="heart"></i>
+			</div>
+			<div>
+				<b>BEST</b> <span id="best">000000</span>
+			</div>
+			<div>
+				<b>SCORE</b>{" "}
+				<span id="score" aria-live="polite">
+					000000
+				</span>
+			</div>
 		</div>
-	</div>
+		<svg class="brand" viewBox="0 0 540 177" aria-label="h0b0" role="img">
+			<defs>
+				<linearGradient id="metal" x2="0" y2="1">
+					<stop stop-color="#fff" />
+					<stop offset=".1" stop-color="#c6fcff" />
+					<stop offset=".31" stop-color="#76aaff" />
+					<stop offset=".475" stop-color="#483bc1" />
+					<stop offset=".49" stop-color="#f2fcff" />
+					<stop offset=".51" stop-color="#fff" />
+					<stop offset=".52" stop-color="#622184" />
+					<stop offset=".67" stop-color="#e946b2" />
+					<stop offset=".88" stop-color="#ffa4ec" />
+					<stop offset="1" stop-color="#fff" />
+				</linearGradient>
+				<path
+					id="word"
+					fill-rule="evenodd"
+					d="M5 10H47V61H80V10H121V144H80V96H47V144H5ZM151 10H223L244 31V122L222 144H151L130 123V31ZM172 44V110H202V44ZM253 10H342L364 30V64L350 76L365 89V123L344 144H253ZM294 42V62H323V42ZM294 91V112H323V91ZM395 10H467L488 31V122L466 144H395L374 123V31ZM416 44V110H446V44Z"
+				/>
+				<path id="shine" d="M0 -23L3 -3L19 0L3 3L0 23L-3 3L-19 0L-3 -3Z" fill="white" />
+			</defs>
+			<g transform="translate(39 4) skewX(-13)">
+				<use href="#word" y="13" fill="#371062" stroke="#ff52d8" stroke-width="7" />
+				<use href="#word" y="7" stroke="#130d49" stroke-width="9" />
+				<use href="#word" stroke="#e4f9ff" stroke-width="5" />
+				<use href="#word" stroke="#1a165e" stroke-width="2" fill="url(#metal)" />
+			</g>
+			<use href="#shine" x="77" y="18" />
+			<use href="#shine" x="379" y="88" />
+			<use href="#shine" x="456" y="14" />
+		</svg>
+		<div class="station">
+			dev station
+			<svg viewBox="0 0 200 12">
+				<path fill="#ff3fb1" d="M0 7Q90 -4 200 6Q85 6 3 12Z" />
+			</svg>
+		</div>
+		<button class="face" aria-label="Spin Yanislav’s head">
+			<img width="512" height="512" fetchpriority="high" src="/eblo.webp" alt="Yanislav Igonin" />
+		</button>
+		<div class="hint">
+			spin me!
+			<svg viewBox="0 0 80 57">
+				<path d="M75 3Q80 47 8 47M21 32L6 47L29 54" fill="none" stroke="currentColor" stroke-width="5" />
+			</svg>
+		</div>
+		<h1 class="who">
+			YANISLAV IGONIN <b>// DEVELOPER</b>
+		</h1>
+		<nav class="menu">
+			<a rel="noopener noreferrer" target="_blank" href="https://lightweight.h0b0.dev/">
+				LIGHTWEIGHT ↗ <small>GYM TRACKER</small>
+			</a>
+			<button type="button" popovertarget="about-note">ABOUT ME</button>
+		</nav>
+		<aside id="about-note" popover="auto" aria-label="About me">
+			About? How about NO?
+			<button
+				type="button"
+				aria-label="Close note"
+				popovertarget="about-note"
+				popovertargetaction="hide"
+			>×</button>
+		</aside>
+		<div class="social">
+			<a rel="noopener noreferrer" target="_blank" href="https://github.com/yanislav-igonin/me">
+				GitHub ↗
+			</a>
+			<a rel="noopener noreferrer" target="_blank" href="https://www.linkedin.com/in/yanislav-igonin">
+				LinkedIn ↗
+			</a>
+		</div>
+		<div class="theme">
+			<DarkModeButton />
+		</div>
+		<button id="start" class="play">
+			<i></i> PRESS START
+		</button>
+		<div id="field" hidden>
+			<div id="note">CATCH THE HANDS!</div>
+			<div id="objects"></div>
+			<div id="player">
+				<img width="512" height="512" src="/eblo.webp" alt="" />
+			</div>
+			<footer>
+				<button id="pause">Ⅱ PAUSE</button>
+				<span id="keys">← → &nbsp; / &nbsp; MOVE MOUSE</span>
+				<button id="exit">EXIT ×</button>
+			</footer>
+		</div>
+		<div id="curtain" hidden>
+			<div id="reason" role="status">
+				PAUSED
+			</div>
+			<p id="result"></p>
+			<button class="play" id="again"></button>
+			<button id="home">BACK TO SITE</button>
+		</div>
+		<template id="hand">
+			<img width="640" height="640" class="item" src="/ok.png" alt="" draggable="false" />
+		</template>
+	</section>
 </Layout>
 
 <script>
-	const eblo = document.getElementById("eblo");
-	eblo?.addEventListener("click", () => {
-		eblo.classList.remove("spin-decay");
-		// force reflow so the animation restarts on every click
-		void eblo.offsetWidth;
-		eblo.classList.add("spin-decay");
-	});
+	import { initArcade } from "../scripts/arcade";
+	import { arcadeSky, type SkyState } from "../scripts/synthwave";
+	import SkyWorker from "../scripts/arcade-sky.worker?worker";
+	initArcade();
+
+	function startSky(canvas: HTMLCanvasElement) {
+		let update: ((state: SkyState) => void) | undefined;
+		const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+		const sync = () =>
+			update?.({
+				dark: document.documentElement.classList.contains("dark"),
+				reduced: reduced.matches,
+				hidden: document.hidden,
+			});
+		if (typeof Worker !== "undefined" && typeof canvas.transferControlToOffscreen === "function") {
+			const worker = new SkyWorker();
+			const surface = canvas.transferControlToOffscreen();
+			worker.postMessage({ surface }, [surface]);
+			update = (state) => worker.postMessage({ state });
+			const fallback = () => {
+				worker.terminate();
+				const replacement = canvas.cloneNode() as HTMLCanvasElement;
+				canvas.replaceWith(replacement);
+				update = arcadeSky(replacement);
+				sync();
+			};
+			worker.onmessage = fallback;
+			worker.onerror = fallback;
+		} else {
+			update = arcadeSky(canvas);
+		}
+		new MutationObserver(sync).observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ["class"],
+		});
+		reduced.addEventListener("change", sync);
+		document.addEventListener("visibilitychange", sync);
+		sync();
+	}
+	const canvas = document.querySelector<HTMLCanvasElement>("[data-arcade]");
+	if (canvas) startSky(canvas);
 </script>

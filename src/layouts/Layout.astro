@@ -1,6 +1,4 @@
 ---
-import Header from "../components/Header.astro";
-import SynthwaveBackground from "../components/Layout/SynthwaveBackground.astro";
 import "../styles/globals.css";
 
 type Props = {
@@ -23,11 +21,16 @@ const { title } = Astro.props;
 			type="font/woff2"
 			crossorigin
 		/>
+		<link rel="preload" as="font" href="/fonts/vt323.woff2" type="font/woff2" crossorigin />
+		<link rel="preload" as="font" href="/fonts/permanent-marker.woff2" type="font/woff2" crossorigin />
 		<title>{title}</title>
 
 		<!-- Primary Meta Tags -->
 		<meta name="title" content="h0b0 dev station" />
-		<meta name="description" content="Much dev, so synthwave, very css." />
+		<meta
+			name="description"
+			content="Yanislav Igonin’s dev station. Play the arcade game or check out Lightweight, my gym tracker for iOS and Android."
+		/>
 		<meta name="keywords" content="h0b0,developer" />
 		<meta name="robots" content="index, follow" />
 		<meta name="language" content="English" />
@@ -51,22 +54,13 @@ const { title } = Astro.props;
 		     there is no flash (see DarkModeButton; default is dark) -->
 		<script is:inline>
 			(() => {
-				document.documentElement.classList.toggle(
-					"dark",
-					localStorage.theme !== "light",
-				);
+				document.documentElement.classList.toggle("dark", localStorage.theme !== "light");
 			})();
 		</script>
 	</head>
 
-	<!-- The shell is exactly one viewport tall and never scrolls itself:
-	     the header stays pinned, and <main> is the only scroll container
-	     (no-op on static pages, scrolls on content-heavy pages like /projects). -->
 	<body class="flex h-dvh flex-col overflow-hidden">
-		<Header />
-
 		<main class="relative flex flex-1 min-h-0 flex-col overflow-y-auto">
-			<SynthwaveBackground />
 			<slot />
 		</main>
 	</body>

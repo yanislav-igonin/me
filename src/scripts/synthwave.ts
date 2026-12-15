@@ -182,6 +182,52 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
 
+// The arcade is drawn at its native pixel-art resolution. The skyline is a
+// transparent static layer, so only the sky, sun and road need a GPU pass.
+const ARCADE_FRAG = `
+precision highp float;
+uniform float u_time;
+uniform float u_dark;
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, 450.0-gl_FragCoord.y);
+  vec3 col;
+  if (p.y < 304.0) {
+    float t = p.y/304.0;
+    vec3 sky = mix(vec3(.035,.027,.15), vec3(.29,.07,.43), t*t);
+    sky = mix(sky, vec3(.98,.25,.54), smoothstep(.6,1.,t));
+    vec2 sun = p-vec2(586.,202.);
+    float d = length(sun);
+    sky += vec3(.37,.04,.045)*(1.-smoothstep(65.,246.,d));
+    col = mix(mix(vec3(.30,.27,.63),vec3(1.,.65,.46),t),sky,u_dark);
+    if (d < 139.) {
+      float i = floor((p.y-63.)/8.);
+      float phase = fract((u_time-(i+1.)*.2)/4.);
+      float angle = phase<.9 ? phase*100. : (1.-phase)*900.;
+      float width = (7.95-i*.112)*(.35+.65*cos(radians(angle)));
+      float line = 1.-smoothstep(width*.5-.5,width*.5+.5,abs(mod(p.y-63.,8.)-4.));
+      vec3 disc = mix(vec3(1.,.96,.57),vec3(1.,.12,.52),clamp((p.y-63.)/230.,0.,1.));
+      col = mix(col,mix(vec3(1.,.97,.83),disc,u_dark),line);
+    } else {
+      vec2 cell = floor(p/20.);
+      float hash = fract(sin(dot(cell,vec2(7.13,45.75)))*4375.25);
+      vec2 delta = abs(mod(p,20.)-vec2(fract(hash*28.),fract(hash*7.))*18.-1.);
+      if(hash>.62 && max(delta.x,delta.y)<(hash>.975?3.:1.) && min(delta.x,delta.y)<.55)
+        col += (.48+.32*sin(u_time*1.6+hash*60.))*vec3(.8,.77,1.);
+    }
+  } else {
+    float z = p.y-297.;
+    float depth = (p.y-304.)/146.;
+    col = mix(vec3(.31,.07,.41),vec3(.035,.03,.14),smoothstep(0.,.75,depth));
+    col += (1.-u_dark)*vec3(.21,.12,.12);
+    float cell = 99.*(p.y-296.5)/152.5;
+    float x = abs(fract((p.x-545.)/cell+.5)-.5)*cell;
+    float y = abs(fract(log(z/9.)/log(1.34)+u_time*.98+.5)-.5)*z*log(1.34);
+    float grid = 1.-smoothstep(.18,1.1,min(x,y));
+    col = mix(col,vec3(.79,.28,.94),grid);
+  }
+  gl_FragColor = vec4(col,1.);
+}`;
+
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
 	const shader = gl.createShader(type);
 	if (!shader) {
@@ -195,6 +241,86 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
 	return shader;
 }
 
+function bindScene(gl: WebGLRenderingContext, fragment: string) {
+	const createdProgram = gl.createProgram();
+	if (!createdProgram) {
+		throw new Error("program creation failed");
+	}
+	const program = createdProgram;
+	gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERT));
+	gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, fragment));
+	gl.linkProgram(program);
+	if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+		throw new Error(`program link failed: ${gl.getProgramInfoLog(program)}`);
+	}
+	gl.useProgram(program);
+
+	const createdBuffer = gl.createBuffer();
+	if (!createdBuffer) {
+		throw new Error("buffer creation failed");
+	}
+	const buffer = createdBuffer;
+	gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+	gl.bufferData(
+		gl.ARRAY_BUFFER,
+		new Float32Array([-1, -1, 3, -1, -1, 3]),
+		gl.STATIC_DRAW,
+	);
+	const loc = gl.getAttribLocation(program, "a_pos");
+	gl.enableVertexAttribArray(loc);
+	gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+	return program;
+}
+
+export type SkyState = { dark: boolean; hidden: boolean; reduced: boolean };
+export function arcadeSky(canvas: OffscreenCanvas | HTMLCanvasElement) {
+	const gl = canvas.getContext("webgl", {
+		alpha: false,
+		antialias: false,
+		depth: false,
+		stencil: false,
+		powerPreference: "low-power",
+	}) as WebGLRenderingContext | null;
+	if (!gl) return;
+	let raf = 0,
+		last = -Infinity;
+	let state: SkyState;
+	let timeUniform: WebGLUniformLocation | null,
+		themeUniform: WebGLUniformLocation | null;
+	const prepare = () => {
+		const program = bindScene(gl, ARCADE_FRAG);
+		timeUniform = gl.getUniformLocation(program, "u_time");
+		themeUniform = gl.getUniformLocation(program, "u_dark");
+	};
+	const draw = (time: number) => {
+		if (time - last >= 1000 / 60 - 1) {
+			gl.uniform1f(timeUniform, time / 1000);
+			gl.drawArrays(gl.TRIANGLES, 0, 3);
+			last = time;
+		}
+		if (!state.reduced) raf = requestAnimationFrame(draw);
+	};
+	const update = (next: SkyState) => {
+		state = next;
+		cancelAnimationFrame(raf);
+		if (next.hidden || gl.isContextLost()) return;
+		gl.uniform1f(themeUniform, Number(next.dark));
+		last = -Infinity;
+		draw(next.reduced ? 0 : performance.now());
+	};
+	canvas.addEventListener("webglcontextlost", (event: Event) => {
+		event.preventDefault();
+		cancelAnimationFrame(raf);
+	});
+	canvas.addEventListener("webglcontextrestored", () => {
+		prepare();
+		update(state);
+	});
+	prepare();
+	return update;
+}
+
 export function initRenderer(canvas: HTMLCanvasElement): () => void {
 	const gl = canvas.getContext("webgl", {
 		alpha: false,
@@ -206,9 +332,8 @@ export function initRenderer(canvas: HTMLCanvasElement): () => void {
 	}) as WebGLRenderingContext | null;
 	if (!gl) return () => {}; // no WebGL: page gradient fallback via CSS below
 
-	let program: WebGLProgram;
 	let uniforms: Record<string, WebGLUniformLocation | null>;
-	let buffer: WebGLBuffer;
+
 	let raf = 0;
 	// the old fixed background block sat at its static position inside <main>,
 	// i.e. offset by the in-flow header height (differs on mobile, where the
@@ -221,34 +346,7 @@ export function initRenderer(canvas: HTMLCanvasElement): () => void {
 	};
 
 	const start = () => {
-		const createdProgram = gl.createProgram();
-		if (!createdProgram) {
-			throw new Error("program creation failed");
-		}
-		program = createdProgram;
-		gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERT));
-		gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAG));
-		gl.linkProgram(program);
-		if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-			throw new Error(`program link failed: ${gl.getProgramInfoLog(program)}`);
-		}
-		gl.useProgram(program);
-
-		const createdBuffer = gl.createBuffer();
-		if (!createdBuffer) {
-			throw new Error("buffer creation failed");
-		}
-		buffer = createdBuffer;
-		gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-		gl.bufferData(
-			gl.ARRAY_BUFFER,
-			new Float32Array([-1, -1, 3, -1, -1, 3]),
-			gl.STATIC_DRAW,
-		);
-		const loc = gl.getAttribLocation(program, "a_pos");
-		gl.enableVertexAttribArray(loc);
-		gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
+		const program = bindScene(gl, FRAG);
 		uniforms = {
 			res: gl.getUniformLocation(program, "u_res"),
 			dpr: gl.getUniformLocation(program, "u_dpr"),
@@ -285,6 +383,7 @@ export function initRenderer(canvas: HTMLCanvasElement): () => void {
 
 	const startLoop = () => {
 		cancelAnimationFrame(raf);
+		if (document.hidden || gl.isContextLost()) return;
 		if (reducedMotion.matches) {
 			draw(0); // static frame; redrawn on resize/theme change
 		} else {
@@ -316,6 +415,7 @@ export function initRenderer(canvas: HTMLCanvasElement): () => void {
 	});
 	reducedMotion.addEventListener?.("change", onResize);
 	window.addEventListener("resize", onResize);
+	document.addEventListener("visibilitychange", startLoop);
 
 	const onContextLost = (e: Event) => {
 		e.preventDefault();
@@ -338,6 +438,7 @@ export function initRenderer(canvas: HTMLCanvasElement): () => void {
 		headerObserver?.disconnect();
 		reducedMotion.removeEventListener?.("change", onResize);
 		window.removeEventListener("resize", onResize);
+		document.removeEventListener("visibilitychange", startLoop);
 		canvas.removeEventListener("webglcontextlost", onContextLost);
 		canvas.removeEventListener("webglcontextrestored", onContextRestored);
 		gl.getExtension("WEBGL_lose_context")?.loseContext();

@@ -1,0 +1,862 @@
+@font-face {
+	font-family: Pen;
+	src: url("/fonts/permanent-marker.woff2") format("woff2");
+	font-display: swap;
+}
+@font-face {
+	font-family: Game;
+	src: url("/fonts/vt323.woff2") format("woff2");
+	font-display: swap;
+}
+main:has(.arc) {
+	background: #090923;
+	align-items: center;
+	justify-content: center;
+}
+.arc {
+	width: min(100%, 177.7778dvh);
+	height: 100dvh;
+	flex: none;
+}
+.arc :is(a, button) {
+	cursor: pointer;
+}
+.arc :is(a, button):focus-visible {
+	outline: 3px solid currentColor;
+	outline-offset: 3px;
+}
+.arc .scenery {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background:
+		radial-gradient(circle at 73% 45%, #ff9250 0 19%, transparent 19.2%),
+		linear-gradient(#080726, #90257d 67%, #241348 68%, #090923);
+}
+.scenery canvas,
+.scenery img,
+.scenery:after {
+	width: 100%;
+	height: 100%;
+	position: absolute;
+	inset: 0;
+}
+.scenery img {
+	height: auto;
+	top: 67.56%;
+	translate: 0 -67.56%;
+}
+.scenery:after {
+	content: "";
+	background: linear-gradient(90deg, #080722d9, transparent 65%);
+	mask-image: linear-gradient(transparent 36%, black 65%);
+}
+.arc .theme {
+	position: absolute;
+	right: 2%;
+	bottom: 3%;
+	z-index: 3;
+}
+.arc #theme-toggle {
+	display: grid;
+	place-items: center;
+	color: white;
+	width: max(36px, 3.8cqw);
+	height: max(36px, 3.8cqw);
+}
+
+.arc #theme-toggle:hover {
+	color: #fff16d;
+}
+.view {
+	position: relative;
+	container-type: inline-size;
+	isolation: isolate;
+	overflow: hidden;
+
+	color-scheme: light;
+}
+.face {
+	position: absolute;
+	z-index: 3;
+	aspect-ratio: 1;
+	transition: scale 0.15s;
+}
+.face img {
+	width: 100%;
+	height: auto;
+}
+.face:hover {
+	scale: 1.06;
+}
+.arc {
+	background: #120c35;
+	color: white;
+	font:
+		1.35cqw "Press Start 2P",
+		monospace;
+}
+.arc .scenery {
+	image-rendering: pixelated;
+}
+.arc .hud {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	inset: 4.7% 4.8% auto;
+	font:
+		1.35cqw "Press Start 2P",
+		monospace;
+	letter-spacing: 0.04em;
+}
+.hud b {
+	color: #95fbff;
+	font-weight: normal;
+}
+.lives {
+	display: flex;
+	gap: 0.6cqw;
+	align-items: center;
+}
+.heart {
+	width: 2.25cqw;
+	height: 2cqw;
+	background: #ff3896;
+	clip-path: polygon(
+		0 14%,
+		14% 14%,
+		14% 0,
+		42% 0,
+		42% 14%,
+		58% 14%,
+		58% 0,
+		86% 0,
+		86% 14%,
+		100% 14%,
+		100% 55%,
+		86% 55%,
+		86% 70%,
+		71% 70%,
+		71% 85%,
+		57% 85%,
+		57% 100%,
+		43% 100%,
+		43% 85%,
+		29% 85%,
+		29% 70%,
+		14% 70%,
+		14% 55%,
+		0 55%
+	);
+	position: relative;
+}
+.heart:after {
+	content: "";
+	position: absolute;
+	top: 15%;
+	left: 17%;
+	background: #ffdae8;
+	width: 20%;
+	height: 15%;
+}
+.lives b {
+	margin-right: 0.7cqw;
+}
+.brand {
+	position: absolute;
+	top: calc(36% - 10.7cqw);
+	left: 5.3%;
+	width: 50%;
+	transform: rotate(-7deg);
+	filter: drop-shadow(0 0 1.2cqw #6d37fe80);
+}
+.station {
+	position: absolute;
+	color: #ff3fb1;
+	font:
+		italic 6.2cqw / 0.93 Pen,
+		cursive;
+	transform: rotate(-10deg) skew(-9deg);
+	top: calc(36% + 3.1cqw);
+	left: 16%;
+	text-shadow:
+		0.25cqw 0.3cqw #260036,
+		0 0 1.3cqw #f40b99;
+	white-space: nowrap;
+}
+.station svg {
+	width: 94%;
+	position: absolute;
+	right: -3%;
+	top: 89%;
+}
+.arc .face {
+	width: 26%;
+	top: calc(43% - 13cqw);
+	left: 60%;
+	filter: drop-shadow(0.65cqw 0.75cqw #340e56) drop-shadow(0 0 1.2cqw #ff398988);
+}
+.hint {
+	position: absolute;
+	right: 7%;
+	top: 16.7%;
+	transform: rotate(8deg);
+	font:
+		2.5cqw / 1 Pen,
+		cursive;
+	color: #fff680;
+}
+.hint svg {
+	width: 5cqw;
+	filter: drop-shadow(0.22cqw 0.25cqw #561953);
+	position: absolute;
+	right: 23%;
+	top: 105%;
+}
+.arc .who {
+	position: absolute;
+	top: 63%;
+	left: 8%;
+	font:
+		2.66cqw / 1 Game,
+		monospace;
+	letter-spacing: 0.035em;
+	text-shadow: 2px 2px #160532;
+}
+.arc .who b {
+	color: #80faff;
+	font-weight: 400;
+}
+.menu {
+	position: absolute;
+	top: 72%;
+	left: 8%;
+	display: grid;
+	gap: 1.25cqw;
+	font:
+		1.64cqw / 1.4 "Press Start 2P",
+		monospace;
+	text-shadow: 0.25cqw 0.25cqw #1e073a;
+}
+.menu > * {
+	position: relative;
+	width: fit-content;
+}
+.menu > a,
+.menu button:is(:hover, :focus-visible) {
+	color: #fff06e;
+}
+.menu > a:before,
+.menu button:is(:hover, :focus-visible):before {
+	content: "";
+	position: absolute;
+	right: 105%;
+	top: 50%;
+	translate: 0 -50%;
+	width: 1.45cqw;
+	height: 1.84cqw;
+	background: #fff06e;
+	clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.menu:has(button:is(:hover, :focus-visible)) > a:before {
+	display: none;
+}
+.social {
+	position: absolute;
+	bottom: 7.7%;
+	right: 5%;
+	display: flex;
+	gap: 2.5cqw;
+	font:
+		2.6cqw Game,
+		monospace;
+	color: #e2ddff;
+	text-shadow: 0.15cqw 0.2cqw #18043e;
+}
+.social a:hover,
+.arc a:hover {
+	color: #ffed67;
+}
+.arc:after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: repeating-linear-gradient(#130d3713 0 1px, transparent 1px 3px);
+	pointer-events: none;
+	z-index: 4;
+}
+.arc .menu small {
+	margin-left: 0.5cqw;
+	color: #c8b9ff;
+	font:
+		2.2cqw Game,
+		monospace;
+	vertical-align: baseline;
+}
+@media (max-aspect-ratio: 1 / 1) {
+	.arc {
+		background: linear-gradient(#080726 0 30%, #090923 80%);
+	}
+	.arc .scenery {
+		inset: 16% auto auto -96%;
+		width: 200%;
+		height: 84%;
+		mask-image: linear-gradient(transparent, #000 15%);
+	}
+	.arc:before {
+		content: "";
+		position: absolute;
+		inset: 73% 0 0;
+		background: linear-gradient(transparent, #080523a6 22%, #08052377);
+		z-index: 1;
+		pointer-events: none;
+	}
+	.menu,
+	.social {
+		z-index: 2;
+	}
+	.arc .hud {
+		top: 4%;
+		font-size: 2.45cqw;
+	}
+	.heart {
+		width: 4cqw;
+		height: 3.6cqw;
+	}
+	.lives {
+		gap: 1.25cqw;
+	}
+	.brand {
+		width: 76%;
+		left: 11%;
+		top: 9.6%;
+	}
+	.station {
+		top: calc(9.6% + 21cqw);
+		font-size: 9.2cqw;
+		left: 27%;
+	}
+	.arc .face {
+		width: 42%;
+		left: 29%;
+		top: calc(53% - 21cqw);
+	}
+	.hint {
+		font-size: 4cqw;
+		top: 34%;
+		right: 6%;
+	}
+	.hint svg {
+		width: 10cqw;
+		right: 39%;
+	}
+	.arc .who {
+		width: 100%;
+		text-align: center;
+		left: 0;
+		top: 71%;
+		font-size: 5cqw;
+		background: #0a06349c;
+		padding: 0.3cqw 0;
+	}
+	.menu {
+		top: 77.5%;
+		left: 11%;
+		font-size: 3.3cqw;
+		gap: 0;
+	}
+	.menu > * {
+		padding: 1.5cqw 0;
+	}
+	.menu > a:before,
+	.menu button:is(:hover, :focus-visible):before {
+		height: 3.3cqw;
+		width: 2.8cqw;
+		top: 25%;
+		right: 103%;
+	}
+	.arc .menu small {
+		font-size: 4.2cqw;
+	}
+	.social {
+		font-size: 5.2cqw;
+		gap: 6cqw;
+		bottom: 3%;
+		right: 7%;
+	}
+}
+.arc .hud {
+	z-index: 5;
+	pointer-events: none;
+	text-shadow: 0.15cqw 0.2cqw #12053e;
+}
+.arc .face {
+	animation: hoverhead 3.8s ease-in-out infinite;
+}
+.arc .hint {
+	animation: point 1.8s ease-in-out infinite;
+}
+.arc .brand use[href="#shine"] {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: shimmer 4s infinite;
+}
+.arc .brand use[href="#shine"]:nth-last-child(2) {
+	animation-delay: -1s;
+}
+.arc .brand use[href="#shine"]:last-child {
+	animation-delay: -2s;
+}
+@keyframes shimmer {
+	0%,
+	50%,
+	100% {
+		opacity: 0.45;
+		scale: 0.75;
+	}
+	20% {
+		opacity: 1;
+		scale: 1.15;
+	}
+}
+@keyframes hoverhead {
+	50% {
+		translate: 0 -1.45cqw;
+		rotate: -3deg;
+	}
+}
+@keyframes point {
+	50% {
+		translate: -0.65cqw 0.45cqw;
+	}
+}
+.play {
+	background: #fff16d;
+	color: #210b38;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 1.1cqw;
+	white-space: nowrap;
+	font:
+		1.6cqw "Press Start 2P",
+		monospace;
+	padding: 1.3cqw 2cqw;
+	box-shadow:
+		0 0.5cqw #e67631,
+		0 0 0 0.3cqw #16072f,
+		0 0.55cqw 0 0.3cqw #16072f;
+	transition: transform 0.12s;
+}
+.play:hover {
+	background: #fffcd5;
+	transform: translateY(-0.2cqw);
+}
+.play:active {
+	transform: translateY(0.36cqw);
+}
+.play i {
+	display: inline-block;
+	width: 1.3cqw;
+	height: 1.6cqw;
+	background: #290932;
+	clip-path: polygon(0 0, 100% 50%, 0 100%);
+	animation: blink 1s steps(2, end) infinite;
+}
+@keyframes blink {
+	50% {
+		opacity: 0.22;
+	}
+}
+#start {
+	position: absolute;
+	z-index: 3;
+	top: 72.3%;
+	left: 73%;
+	translate: -50% 0;
+}
+.arc .social {
+	right: 27%;
+	translate: 50% 0;
+	bottom: 6%;
+	font-size: 2.55cqw;
+}
+.arc.active
+	> :is(.brand, .station, .face, .hint, .who, .menu, .social, .theme, #start) {
+	display: none;
+}
+.arc.active {
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+.arc.active .hud {
+	background: #0b062ab8;
+	inset: 0 0 auto;
+	padding: 2.2cqw 4%;
+}
+.lost {
+	opacity: 0.25;
+	filter: grayscale(1);
+}
+#field,
+#curtain {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	overflow: hidden;
+}
+#field {
+	cursor: crosshair;
+	background: linear-gradient(transparent, #16023524 55%, #07052745);
+}
+#note {
+	position: absolute;
+	top: 21%;
+	width: 100%;
+	text-align: center;
+	pointer-events: none;
+	color: #fff684;
+	letter-spacing: 0.04em;
+	text-shadow:
+		0.3cqw 0.35cqw #271441,
+		0 0 1cqw #090322;
+	font:
+		2.6cqw "Press Start 2P",
+		monospace;
+}
+#objects {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+.item {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 6.4%;
+	height: auto;
+	translate: -50% -50%;
+	filter: drop-shadow(0.2cqw 0 #421447) drop-shadow(-0.2cqw 0 #421447)
+		drop-shadow(0 0.32cqw #421447) drop-shadow(0 0 1cqw #ffbc4a);
+}
+#player {
+	position: absolute;
+	top: 78.5%;
+	left: 50%;
+	width: 12%;
+	translate: -50% -50%;
+	pointer-events: none;
+}
+#player img {
+	width: 100%;
+	filter: drop-shadow(0.4cqw 0.4cqw #290a4a);
+}
+#player:before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	width: 96%;
+	height: 14%;
+	top: 92%;
+	background: #24073ba8;
+	border: 0.25cqw solid #80faff;
+	border-radius: 50%;
+	box-shadow: 0 0 1cqw #59eaff;
+}
+#field footer {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	height: 10%;
+	padding: 0 3.5%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font:
+		2.55cqw Game,
+		monospace;
+	color: #c5c3ef;
+	background: #0a0425e0;
+}
+footer button,
+#home {
+	color: #fff;
+	font:
+		1.42cqw "Press Start 2P",
+		monospace;
+	padding: 1.25cqw 0.5cqw;
+	cursor: pointer;
+}
+footer button:hover,
+#home:hover {
+	color: #fff16d;
+}
+#curtain {
+	z-index: 6;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	background: #0b0529c9;
+	gap: 2cqw;
+}
+#reason {
+	font:
+		5.7cqw "Press Start 2P",
+		monospace;
+	color: #fc5cab;
+	text-shadow: 0.45cqw 0.5cqw #691c94;
+}
+#result {
+	font:
+		3cqw Game,
+		monospace;
+	margin: 0 0 1.5cqw;
+	color: #99ffff;
+}
+.float {
+	position: absolute;
+	top: 63%;
+	color: #fff67d;
+	font:
+		2cqw "Press Start 2P",
+		monospace;
+	translate: -50% -50%;
+	text-shadow: 2px 2px #150331;
+	animation: vanish 0.7s ease-out forwards;
+	pointer-events: none;
+}
+@keyframes vanish {
+	to {
+		transform: translateY(-5cqw);
+		opacity: 0;
+	}
+}
+@media (max-aspect-ratio: 1 / 1) {
+	.arc .hud {
+		font-size: 2.15cqw;
+	}
+	.arc.active .hud {
+		padding: 5cqw 4%;
+	}
+	.arc .who {
+		top: 70%;
+	}
+	.arc .menu {
+		left: 8%;
+		top: 77%;
+		font-size: 2.8cqw;
+		gap: 1.1cqw;
+	}
+	.arc .menu small {
+		display: block;
+		font-size: 3.8cqw;
+		margin: 0.4cqw 0 0;
+	}
+	.play {
+		font-size: 2.7cqw;
+		gap: 1.35cqw;
+		padding: 2.8cqw 3cqw;
+		box-shadow:
+			0 0.9cqw #e67631,
+			0 0 0 0.5cqw #16072f,
+			0 0.9cqw 0 0.5cqw #16072f;
+	}
+	.play i {
+		width: 2.4cqw;
+		height: 2.8cqw;
+	}
+	#start {
+		top: 78%;
+		left: 73%;
+	}
+	.arc .social {
+		font-size: 4.8cqw;
+		bottom: 7.7%;
+		gap: 3.2cqw;
+	}
+	.item {
+		width: 12%;
+	}
+	#player {
+		width: 19%;
+	}
+	#note {
+		font-size: 4.4cqw;
+	}
+	#field footer {
+		font-size: 4.6cqw;
+	}
+	footer button,
+	#home {
+		font-size: 2.75cqw;
+		padding: 3cqw 0.8cqw;
+	}
+	#curtain {
+		gap: 5cqw;
+	}
+	#reason {
+		font-size: 8cqw;
+	}
+	#result {
+		font-size: 5cqw;
+	}
+	.float {
+		font-size: 3.6cqw;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.arc *,
+	.arc .play i,
+	.arc .face,
+	.arc .hint,
+	.arc .brand use[href="#shine"] {
+		animation: none;
+	}
+}
+.arc:focus {
+	outline: 0;
+}
+.arc .social a,
+.arc .menu :is(a, button) {
+	display: inline-flex;
+	min-height: 24px;
+	align-items: center;
+}
+
+.arc .menu small {
+	padding-left: 0.5cqw;
+}
+.arc .item,
+#player {
+	will-change: transform;
+}
+.arc .item {
+	max-width: none;
+}
+.arc .social a {
+	padding-inline: 0.3cqw;
+}
+.arc #theme-toggle svg {
+	width: max(22px, 2.7cqw);
+	height: auto;
+	pointer-events: none;
+}
+@media (max-aspect-ratio: 1 / 1) {
+	.arc {
+		width: min(100%, 75dvh);
+	}
+	.arc .menu > a {
+		display: block;
+	}
+	.arc .menu {
+		gap: 0;
+	}
+	.arc .theme {
+		bottom: 0;
+		right: 1%;
+	}
+	.arc .social {
+		bottom: 6.5%;
+	}
+	.arc .menu > a:before {
+		top: 32%;
+	}
+}
+
+@media (max-aspect-ratio: 2 / 3) {
+	.brand {
+		top: 11%;
+		width: 86%;
+		left: 7%;
+	}
+	.station {
+		top: calc(11% + 23cqw);
+		font-size: 10.6cqw;
+		left: 23%;
+	}
+	.arc .scenery {
+		inset: 9% auto auto -125%;
+		width: 240%;
+		height: 91%;
+	}
+	.arc .face {
+		top: calc(49% - 25cqw);
+		left: 25%;
+		width: 50%;
+	}
+	.arc .hint {
+		top: 30%;
+		right: 7%;
+		font-size: 5cqw;
+	}
+	.arc .who {
+		top: 63%;
+		font-size: 5.5cqw;
+	}
+	.arc .menu {
+		top: 72%;
+		font-size: 3.3cqw;
+	}
+	.arc .menu :is(a, button) {
+		min-height: 34px;
+	}
+	.arc .menu small {
+		font-size: 4.5cqw;
+	}
+	#start {
+		top: 73%;
+		min-height: 44px;
+	}
+	.arc .social {
+		bottom: 11%;
+		font-size: 5.5cqw;
+	}
+	.arc .theme {
+		bottom: 2%;
+		right: 4%;
+	}
+	.arc .hud {
+		font-size: 2.4cqw;
+	}
+}
+
+#about-note {
+	position: fixed;
+	inset: 70% auto auto max(5vw, calc(50vw - 78dvh));
+	margin: 0;
+	padding: 0.1em 0.15em 0.1em 0.65em;
+	background: #fff277;
+	color: #180b3e;
+	box-shadow: 0.16em 0.18em #170a37;
+	transform: rotate(-3deg);
+	font:
+		clamp(22px, min(3.5vw, 6dvh), 64px) / 1.2 Game,
+		monospace;
+}
+#about-note:popover-open {
+	display: flex;
+	align-items: center;
+	gap: 0.4em;
+}
+#about-note button {
+	display: grid;
+	place-items: center;
+	width: max(40px, 1.5em);
+	height: max(40px, 1.5em);
+	font: inherit;
+}
+#about-note button:hover {
+	color: #bb164b;
+}
+@media (max-aspect-ratio: 1 / 1) {
+	#about-note {
+		inset: 55% auto auto 50%;
+		translate: -50% 0;
+		white-space: nowrap;
+		font-size: min(7.4vw, 5.5dvh);
+	}
+}
